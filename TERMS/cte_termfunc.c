@@ -2915,6 +2915,16 @@ long TermAddFunOcc(Term_p term, PDArray_p f_occur, PStack_p res_stack)
 //
 /----------------------------------------------------------------------*/
 
+/* qsort passes addresses of the array cells, so the comparator must
+   compare the stored pointers (PCmpFun would compare the cell
+   addresses, which are already in order, making the sort a no-op). */
+static int TermCmpByPointer(const void* p1, const void* p2)
+{
+   const Term_p* t1 = (const Term_p*) p1;
+   const Term_p* t2 = (const Term_p*) p2;
+   return ((*t1 > *t2) - (*t1 < *t2));
+}
+
 bool TermArrayNoDuplicates(Term_p* args, long size)
 {
    if (size <= 1)
@@ -2925,11 +2935,11 @@ bool TermArrayNoDuplicates(Term_p* args, long size)
    {
       Term_p copy[size];
       memcpy(copy, args, sizeof(Term_p)*size);
-      qsort(copy, size, sizeof(Term_p), PCmpFun);
+      qsort(copy, size, sizeof(Term_p), TermCmpByPointer);
       bool unique = true;
       for(long i=1; i<size && unique; i++)
       {
-         unique = args[i] != args[i-1];
+         unique = copy[i] != copy[i-1];
       }
       return unique;
    }
