@@ -216,7 +216,10 @@ int main(int argc, char* argv[])
    MemDebugPrintStats(stdout);
 #endif
 
-   return 0;
+   /* Return non-zero if not all steps could be verified, so that
+      scripts can distinguish verified from unverified proofs by the
+      exit code. */
+   return (res == steps) ? NO_ERROR : 1;
 }
 
 
