@@ -599,6 +599,60 @@ static TFormula_p absorb_infix_eqn_tstp_parse(Scanner_p in, TB_p terms,
    return TFormulaFCodeAlloc(terms, op, lhs, rhs);
 }
 
+/*-----------------------------------------------------------------------
+//
+// Function: tform_unit_tstp_parse()
+//
+//   Parse a TSTP unit formula with the TPTP connective precedence:
+//   '&' binds tightest (left-associative), '=>' is right-associative
+//   and looser, so "A & B => C & D" is "(A & B) => (C & D)" and
+//   "A => B => C" is "A => (B => C)". Atoms are formula literals,
+//   optionally extended by a single absorbed infix equation (see
+//   absorb_infix_eqn_tstp_parse()). Per the TPTP grammar a
+//   quantifier body is a full unit formula (thf_quantified binds a
+//   thf_unit_formula), but a bare literal parse used to leave
+//   connectives outside the binder scope, which produced spurious
+//   "Formula has free variables" errors for inputs like
+//   "![X : $o] : p(X) & q(X)".
+//
+// Global Variables: -
+//
+// Side Effects    : Input, memory operations, changes termbank.
+//
+/----------------------------------------------------------------------*/
+
+static TFormula_p tform_unit_atom_tstp_parse(Scanner_p in, TB_p terms)
+{
+   TFormula_p res = literal_tform_tstp_parse(in, terms);
+   return absorb_infix_eqn_tstp_parse(in, terms, res);
+}
+
+static TFormula_p tform_unit_and_tstp_parse(Scanner_p in, TB_p terms)
+{
+   TFormula_p head = tform_unit_atom_tstp_parse(in, terms);
+
+   while(TestInpTok(in, FOFAnd))
+   {
+      AcceptInpTok(in, FOFAnd);
+      head = TFormulaFCodeAlloc(terms, terms->sig->and_code, head,
+                                tform_unit_atom_tstp_parse(in, terms));
+   }
+   return head;
+}
+
+static TFormula_p tform_unit_tstp_parse(Scanner_p in, TB_p terms)
+{
+   TFormula_p head = tform_unit_and_tstp_parse(in, terms);
+
+   while(TestInpTok(in, FOFLRImpl))
+   {
+      AcceptInpTok(in, FOFLRImpl);
+      head = TFormulaFCodeAlloc(terms, terms->sig->impl_code, head,
+                                tform_unit_tstp_parse(in, terms));
+   }
+   return head;
+}
+
 
 /*-----------------------------------------------------------------------
 //
@@ -664,8 +718,7 @@ static TFormula_p quantified_tform_tstp_parse(Scanner_p in,
       }
       else
       {
-         rest = literal_tform_tstp_parse(in, terms);
-         rest = absorb_infix_eqn_tstp_parse(in, terms, rest);
+         rest = tform_unit_tstp_parse(in, terms);
       }
    }
    res = TFormulaFCodeAlloc(terms, quantor, var, rest);
@@ -2042,7 +2095,10 @@ TFormula_p TFormulaTSTPParse(Scanner_p in, TB_p terms)
    else if(TestInpTok(in, FOFBinOp))
    {
       op = tptp_operator_parse(terms->sig, in);
-      f2 = literal_tform_tstp_parse(in, terms);
+      /* The operand of a binary connective is a full unit formula
+         (thf_unit_formula per the TPTP grammar), so "p => q & r" is
+         "p => (q & r)" and "p => q => r" is "p => (q => r)". */
+      f2 = tform_unit_tstp_parse(in, terms);
 
       if(f1->type == sig->type_bank->bool_type &&
         (op == sig->eqn_code || op == sig->neqn_code))
