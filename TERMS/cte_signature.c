@@ -1858,9 +1858,57 @@ void SigParseTFFTypeDeclaration(Scanner_p in, Sig_p sig)
    }
    DStrReleaseRef(source_name);
 
-   /* parse type */
-   AcceptInpTok(in, Colon);
-   type = TypeBankParseType(in, sig->type_bank);
+   /* parse type. TPTP TFX symbol declarations carry the list of the
+      argument sorts, e.g. "f($o) : $t"; build the arrow type from
+      the list. (Without the list, E's native form "f : $o > $t" is
+      still accepted.) */
+   if(TestInpTok(in, OpenBracket))
+   {
+      int    allocated = 4;
+      int    nargs = 0;
+      Type_p* targs = TypeArgArrayAlloc(allocated);
+
+      AcceptInpTok(in, OpenBracket);
+      targs[nargs++] = TypeBankParseType(in, sig->type_bank);
+      while(TestInpTok(in, Comma))
+      {
+         AcceptInpTok(in, Comma);
+         if(nargs == allocated)
+         {
+            Type_p* new_arr = SizeMalloc((allocated + 4) * sizeof(Type_p));
+            for(int i = 0; i < nargs; i++)
+            {
+               new_arr[i] = targs[i];
+            }
+            SizeFree(targs, allocated * sizeof(Type_p));
+            targs = new_arr;
+            allocated += 4;
+         }
+         targs[nargs++] = TypeBankParseType(in, sig->type_bank);
+      }
+      AcceptInpTok(in, CloseBracket);
+      AcceptInpTok(in, Colon);
+      type = TypeBankParseType(in, sig->type_bank);
+
+      if(nargs + 1 > allocated)
+      {
+         Type_p* new_arr = SizeMalloc((nargs + 1) * sizeof(Type_p));
+         for(int i = 0; i < nargs; i++)
+         {
+            new_arr[i] = targs[i];
+         }
+         SizeFree(targs, allocated * sizeof(Type_p));
+         targs = new_arr;
+      }
+      targs[nargs] = type;
+      type = TypeBankInsertTypeShared(sig->type_bank,
+                                      AllocArrowType(nargs + 1, targs));
+   }
+   else
+   {
+      AcceptInpTok(in, Colon);
+      type = TypeBankParseType(in, sig->type_bank);
+   }
 
    if(within_paren)
    {
