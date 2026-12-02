@@ -446,8 +446,35 @@ static TFormula_p quantified_tform_tptp_parse(Scanner_p in,
 static TFormula_p parse_atom(Scanner_p in, TB_p terms)
 {
    Term_p lhs, rhs;
-   bool positive = EqnParseInfix(in, terms, &lhs, &rhs);
    Term_p res;
+   bool positive;
+
+   /* TSTP allows the infix Boolean operators $eq and $neq in prefix
+      form, with formula arguments. $eq/$neq are polymorphic (they
+      may also denote term equality), so the term-level argument
+      parser never routes their arguments through the formula
+      branch and rejects (or mis-declares) predicate arguments.
+      Handle the prefix form here and build the same Boolean
+      equation (biconditional/XOR) as the infix form. FO only: in
+      HO mode $eq/$neq may take non-Boolean term arguments. */
+   if(problemType == PROBLEM_FO &&
+      (TestInpId(in, "$eq") || TestInpId(in, "$neq")))
+   {
+      bool is_eq = TestInpId(in, "$eq");
+      TFormula_p f1, f2;
+
+      AcceptInpId(in, is_eq ? "$eq" : "$neq");
+      AcceptInpTok(in, OpenBracket);
+      f1 = TFormulaTSTPParse(in, terms);
+      AcceptInpTok(in, Comma);
+      f2 = TFormulaTSTPParse(in, terms);
+      AcceptInpTok(in, CloseBracket);
+      return TFormulaFCodeAlloc(terms,
+         is_eq ? terms->sig->equiv_code : terms->sig->xor_code,
+         f1, f2);
+   }
+
+   positive = EqnParseInfix(in, terms, &lhs, &rhs);
    if(rhs == NULL)
    {
       res = lhs;
