@@ -629,6 +629,26 @@ Type_p TypeBankParseType(Scanner_p in, TypeBank_p bank)
          args[arity++] = rightArg;
       }
 
+      /* TPTP 2.1.2 arrow types: '(' thf_type '->' thf_type ')'
+         ('->' is scanned as Hyphen GreaterSign). The left side is the
+         single type parsed so far, the right side one simple type.
+         Nested arrows (an arrow on either side) are not supported. */
+      if(arity == 1
+         && TestInpTok(in, Hyphen)
+         && TestTok(LookToken(in, 1), GreaterSign))
+      {
+         AcceptInpTok(in, Hyphen);
+         AcceptInpTok(in, GreaterSign);
+
+         rightArg = parse_single_type(in, bank);
+         if(arity == allocated)
+         {
+            type_arg_realloc(&args, allocated, allocated + REALLOC_STEP);
+            allocated += REALLOC_STEP;
+         }
+         args[arity++] = rightArg;
+      }
+
       if(open_parens && TestInpTok(in, CloseBracket))
       {
          AcceptInpTok(in, CloseBracket);
