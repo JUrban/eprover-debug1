@@ -826,7 +826,16 @@ int main(int argc, char* argv[])
    {
       filters = AxFilterSetAlloc();
       in = CreateScanner(StreamTypeFile, filtername, true, NULL, true);
-      AxFilterSetParse(in, filters);
+      if(!AxFilterSetParse(in, filters))
+      {
+         Error("filter file %s contains no filter definitions",
+               USAGE_ERROR, filtername);
+      }
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse filter definition in %s",
+               USAGE_ERROR, filtername);
+      }
       DestroyScanner(in);
    }
    else
