@@ -832,6 +832,13 @@ static TFormula_p literal_tform_tstp_parse(Scanner_p in, TB_p terms)
          AcceptInpTok(in, Application);
       }
       tmp = literal_tform_tstp_parse(in, terms);
+      if(TestInpTok(in, Application))
+      {
+         /* Per the THF BNF, "~" applies to a thf_atomic_formula
+            (thf_fof_not), which includes "@" application, so in
+            "~ p @ a" the application must bind before the negation. */
+         tmp = applied_tform_tstp_parse(in, terms, tmp);
+      }
       res = TFormulaFCodeAlloc(terms, terms->sig->not_code, tmp, NULL);
    }
    else
