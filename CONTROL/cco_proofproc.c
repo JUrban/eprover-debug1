@@ -1140,6 +1140,11 @@ void ProofControlInit(ProofState_p state, ProofControl_p control,
                          PStackElementP(wfcb_defs, sp) ,
                          true, NULL, true);
       WeightFunDefListParse(control->wfcbs, in, control->ocb, state);
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse weight function definition: %s",
+               USAGE_ERROR, PStackElementP(wfcb_defs, sp));
+      }
       DestroyScanner(in);
    }
    in = CreateScanner(StreamTypeInternalString,
@@ -1171,6 +1176,11 @@ void ProofControlInit(ProofState_p state, ProofControl_p control,
                          true, NULL, true);
       HeuristicDefListParse(control->hcbs, in, control->wfcbs,
                             control->ocb, state);
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse heuristic definition: %s",
+               USAGE_ERROR, PStackElementP(hcb_defs, sp));
+      }
       DestroyScanner(in);
    }
    control->heuristic_parms     = *params;
