@@ -125,6 +125,11 @@ HCB_p GetHeuristic(char* source, HCBARGUMENTS)
    {
       name = SecureStrdup(DStrView(AktToken(in)->literal));
       AcceptInpTok(in, Identifier);
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse heuristic specification: %s",
+               USAGE_ERROR, source);
+      }
    }
    DestroyScanner(in);
    res = HCBAdminFindHCB(control->hcbs, name);
