@@ -217,7 +217,7 @@ bool prefer_conj_min_max_freq(FunCode f1, FunCode f2, long* conj_dist_array,
       return false;
    }
    return (conj_dist_array[f1] < conj_dist_array[f2])||
-      ((conj_dist_array[f1] = conj_dist_array[f2]) &&
+      ((conj_dist_array[f1] == conj_dist_array[f2]) &&
        (dist_array[f1] > dist_array[f2]));
 }
 
@@ -239,7 +239,7 @@ bool prefer_conj_max_max_freq(FunCode f1, FunCode f2, long* conj_dist_array,
                               long* dist_array)
 {
    return (conj_dist_array[f1] > conj_dist_array[f2])||
-      ((conj_dist_array[f1] = conj_dist_array[f2]) &&
+      ((conj_dist_array[f1] == conj_dist_array[f2]) &&
        (dist_array[f1] > dist_array[f2]));
 }
 
@@ -269,7 +269,7 @@ bool prefer_conj_min_min_freq(FunCode f1, FunCode f2, long* conj_dist_array,
       return false;
    }
    return (conj_dist_array[f1] < conj_dist_array[f2])||
-      ((conj_dist_array[f1] = conj_dist_array[f2]) &&
+      ((conj_dist_array[f1] == conj_dist_array[f2]) &&
        (dist_array[f1] < dist_array[f2]));
 }
 
@@ -291,7 +291,7 @@ bool prefer_conj_max_min_freq(FunCode f1, FunCode f2, long* conj_dist_array,
                               long* dist_array)
 {
    return (conj_dist_array[f1] > conj_dist_array[f2])||
-      ((conj_dist_array[f1] = conj_dist_array[f2]) &&
+      ((conj_dist_array[f1] == conj_dist_array[f2]) &&
        (dist_array[f1] < dist_array[f2]));
 }
 
