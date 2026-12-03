@@ -597,7 +597,11 @@ long do_eliminate_clauses(MinHeap_p task_queue, ClauseSet_p archive,
 void EliminateBlockedClauses(ClauseSet_p passive, ClauseSet_p archive,
                              int max_occs, TB_p tmp_bank)
 {
-   fprintf(stdout, "%% BCE start: %ld\n", ClauseSetCardinality(passive));
+   if(OutputLevel > 0)
+   {
+      CommentPrint(GlobalOut, "BCE start: %ld\n",
+                   ClauseSetCardinality(passive));
+   }
 
    bool eq_found = false;
    NumTree_p sym_occs = make_sym_map(passive, max_occs, &eq_found);
@@ -606,7 +610,10 @@ void EliminateBlockedClauses(ClauseSet_p passive, ClauseSet_p archive,
    long num_eliminated =
       do_eliminate_clauses(task_queue, archive, eq_found, tmp_bank);
 
-   fprintf(stdout, "%% BCE eliminated: %ld.\n", num_eliminated);
+   if(OutputLevel > 0)
+   {
+      CommentPrint(GlobalOut, "BCE eliminated: %ld.\n", num_eliminated);
+   }
 
    while(!PStackEmpty(fresh_cls))
    {
