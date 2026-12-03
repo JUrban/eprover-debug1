@@ -350,7 +350,7 @@ Schedule_p GetFilteredDefaultSchedule(Schedule_p exhausted_sched)
    }
 
    const double ratio = 1.0 / (last_filtered+1);
-   for(int i=0; i<last_filtered; i++)
+   for(int i=0; i<=last_filtered; i++)
    {
       default_sch[i].time_fraction = ratio;
    }
