@@ -834,9 +834,13 @@ static TFormula_p literal_tform_tstp_parse(Scanner_p in, TB_p terms)
       tmp = literal_tform_tstp_parse(in, terms);
       if(TestInpTok(in, Application))
       {
-         /* Per the THF BNF, "~" applies to a thf_atomic_formula
-            (thf_fof_not), which includes "@" application, so in
-            "~ p @ a" the application must bind before the negation. */
+         /* Per the official TPTP grammar (tptp.org/UserDocs/
+            TPTPLanguage/TPTP.g4) the "~" operand is a
+            thf_preunit_formula, which excludes a bare "@"
+            application, so "~ (p @ a)" is the conformant spelling.
+            We accept the natural bare spelling as a lenient
+            superset: in "~ p @ a" the application must bind before
+            the negation. */
          tmp = applied_tform_tstp_parse(in, terms, tmp);
       }
       res = TFormulaFCodeAlloc(terms, terms->sig->not_code, tmp, NULL);
