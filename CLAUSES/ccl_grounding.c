@@ -584,11 +584,11 @@ void ClausePrintDimacs(FILE* out, Clause_p clause)
       {
          if(EqnIsPositive(handle))
          {
-            fprintf(stdout, "  %ld", handle->lterm->entry_no);
+            fprintf(out, "  %ld", handle->lterm->entry_no);
          }
          else
          {
-            fprintf(stdout, " -%ld", handle->lterm->entry_no);
+            fprintf(out, " -%ld", handle->lterm->entry_no);
          }
       }
       fputs(" 0\n", out);
