@@ -2043,9 +2043,13 @@ TFormula_p TFormulaTSTPParse(Scanner_p in, TB_p terms)
    f1 = literal_tform_tstp_parse(in, terms);
    if(TestInpTok(in, Application))
    {
-      /* Per the THF BNF, an application is a thf_atomic_formula and
-         may stand as an operand of a connective, so absorb the
-         chain before the connective check ("p @ a => q" parses as
+      /* A bare @ application is only a standalone formula per the
+         official TPTP grammar (tptp.org/UserDocs/TPTPLanguage/
+         TPTP.g4: connective operands and binder bodies are
+         thf_unit_formula, which excludes thf_apply_formula, so the
+         conformant spelling is parenthesized). We accept the natural
+         bare spelling as a lenient superset, so absorb the chain
+         before the connective check ("p @ a => q" parses as
          "(p @ a) => q"). */
       f1 = applied_tform_tstp_parse(in, terms, f1);
    }
