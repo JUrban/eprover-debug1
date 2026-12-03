@@ -28,7 +28,9 @@
 
 #include "cte_termbanks.h"
 #include "cte_typecheck.h"
+#include <ctype.h>
 #include <cte_typebanks.h>
+#include <ccl_eqn.h>
 #include <ccl_tformulae.h>
 #include <cte_lambda.h>
 
@@ -526,10 +528,59 @@ static Term_p tb_subterm_parse(Scanner_p in, TB_p bank)
 
 /*-----------------------------------------------------------------------
 //
+// Function: known_non_bool_term_head()
+//
+//   Return true if the next token is an identifier of a symbol that
+//   is known to have a fixed non-boolean type, i.e. it can only start
+//   a term, not a formula. (A symbol whose type is boolean, an arrow
+//   type with a boolean return sort, or an unknown/non-fixed symbol
+//   does not qualify, nor do free variables.)
+//
+// Global Variables: -
+//
+// Side Effects    : Read input
+//
+/----------------------------------------------------------------------*/
+
+static bool known_non_bool_term_head(TB_p bank, Scanner_p in)
+{
+   const char* name;
+   FunCode code;
+   Type_p stype;
+
+   if(!TestInpTok(in, Ident))
+   {
+      return false;
+   }
+   name = DStrView(AktToken(in)->literal);
+   if(isupper((unsigned char)name[0]) || name[0] == '_')
+   {
+      return false;
+   }
+   code = SigFindFCode(bank->sig, name);
+   if(!code)
+   {
+      return false;
+   }
+   stype = SigGetType(bank->sig, code);
+   if(!stype || !SigIsFixedType(bank->sig, code))
+   {
+      return false;
+   }
+   return !TypeIsBool(stype)
+      && !(TypeIsArrow(stype) && TypeIsBool(GetReturnSort(stype)));
+}
+
+/*-----------------------------------------------------------------------
+//
 // Function: choose_subterm_parse_fun()
 //
 //   If the argument to be parsed should be of boolean type, parse
-//   the argument as a formula. Otherwise, parse it as before.
+//   the argument as a formula, unless it starts with a symbol that is
+//   known to be non-boolean (in that case parse it as a term, or an
+//   equation if one follows, and let the type inference report the
+//   sort mismatch instead of a misleading formula parse error).
+//   Otherwise, parse the argument as before.
 //
 // Global Variables: -
 //
@@ -542,14 +593,23 @@ static Term_p choose_subterm_parse_fun(bool check_symb_prop,
                                               Scanner_p in, TB_p bank)
 {
    Term_p res = NULL;
+   const bool bool_arg =
+      type && arg < TypeGetMaxArity(type) && TypeIsBool(type->args[arg]);
 
-   if(type && arg < TypeGetMaxArity(type) && TypeIsBool(type->args[arg]))
+   if(bool_arg && !known_non_bool_term_head(bank, in))
    {
       res = TFormulaTSTPParse(in,bank);
    }
    else
    {
       res = check_symb_prop ? tb_subterm_parse(in, bank) : TBTermParse(in, bank);
+      if(bool_arg && TestInpTok(in, NegEqualSign|EqualSign))
+      {
+         const bool positive = !TestInpTok(in, NegEqualSign);
+         AcceptInpTok(in, NegEqualSign|EqualSign);
+         Term_p rhs = TBTermParse(in, bank);
+         res = EqnTermsTBTermEncode(res, rhs, positive, PENormal);
+      }
    }
 
    return res;
