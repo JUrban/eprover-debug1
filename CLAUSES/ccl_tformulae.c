@@ -40,6 +40,8 @@
 
 static TFormula_p elem_tform_tptp_parse(Scanner_p in, TB_p terms);
 static TFormula_p literal_tform_tstp_parse(Scanner_p in, TB_p terms);
+static TFormula_p applied_tform_tstp_parse(Scanner_p in, TB_p terms,
+                                           TFormula_p head);
 
 /*---------------------------------------------------------------------*/
 /*                         Internal Functions                          */
@@ -665,6 +667,10 @@ static TFormula_p quantified_tform_tstp_parse(Scanner_p in,
       else
       {
          rest = literal_tform_tstp_parse(in, terms);
+         if(TestInpTok(in, Application))
+         {
+            rest = applied_tform_tstp_parse(in, terms, rest);
+         }
          rest = absorb_infix_eqn_tstp_parse(in, terms, rest);
       }
    }
@@ -701,6 +707,10 @@ static TFormula_p assoc_tform_tstp_parse(Scanner_p in, TB_p terms, TFormula_p he
    {
       AcceptInpTok(in, optok);
       f2 = literal_tform_tstp_parse(in, terms);
+      if(TestInpTok(in, Application))
+      {
+         f2 = applied_tform_tstp_parse(in, terms, f2);
+      }
       head = TFormulaFCodeAlloc(terms, op, head, f2);
    }
    return head;
@@ -2031,18 +2041,26 @@ TFormula_p TFormulaTSTPParse(Scanner_p in, TB_p terms)
    Sig_p   sig = terms->sig;
 
    f1 = literal_tform_tstp_parse(in, terms);
+   if(TestInpTok(in, Application))
+   {
+      /* Per the THF BNF, an application is a thf_atomic_formula and
+         may stand as an operand of a connective, so absorb the
+         chain before the connective check ("p @ a => q" parses as
+         "(p @ a) => q"). */
+      f1 = applied_tform_tstp_parse(in, terms, f1);
+   }
    if(TestInpTok(in, FOFAssocOp))
    {
       res = assoc_tform_tstp_parse(in, terms, f1);
-   }
-   else if(TestInpTok(in, Application))
-   {
-      res = applied_tform_tstp_parse(in, terms, f1);
    }
    else if(TestInpTok(in, FOFBinOp))
    {
       op = tptp_operator_parse(terms->sig, in);
       f2 = literal_tform_tstp_parse(in, terms);
+      if(TestInpTok(in, Application))
+      {
+         f2 = applied_tform_tstp_parse(in, terms, f2);
+      }
 
       if(f1->type == sig->type_bank->bool_type &&
         (op == sig->eqn_code || op == sig->neqn_code))
