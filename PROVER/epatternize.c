@@ -252,7 +252,7 @@ int main(int argc, char* argv[])
       ScannerSetFormat(in, parse_format);
 
       FormulaAndClauseSetParse(in, fstate->f_axioms, fstate->watchlist,
-                               fstate->terms, NULL, &skip_includes);
+                               fstate->terms, NULL, &skip_includes, NULL);
       ProofStateSinE(fstate, sine);
 
       {

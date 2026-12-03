@@ -1704,16 +1704,23 @@ long FormulaSetCNF2(FormulaSet_p set, FormulaSet_p archive,
 long FormulaAndClauseSetParse(Scanner_p in, FormulaSet_p fset,
                               ClauseSet_p wlset, TB_p terms,
                               StrTree_p *name_selector,
-                              StrTree_p *skip_includes)
+                              StrTree_p *skip_includes,
+                              StrTree_p *include_path)
 {
    long res = 0;
    WFormula_p form, nextform;
    Clause_p clause, nextclause;
    StrTree_p stand_in = NULL;
+   StrTree_p incl_in = NULL;
 
    if(!name_selector)
    {
       name_selector = &stand_in;
+   }
+
+   if(!include_path)
+   {
+      include_path = &incl_in;
    }
 
    switch(ScannerGetFormat(in))
@@ -1748,18 +1755,37 @@ long FormulaAndClauseSetParse(Scanner_p in, FormulaSet_p fset,
                Scanner_p new_in;
                FormulaSet_p nfset = FormulaSetAlloc();
                ClauseSet_p nwlset = ClauseSetAlloc();
-               new_in = ScannerParseInclude(in, &new_limit, skip_includes);
+               char* incl_name = NULL;
+               new_in = ScannerParseInclude(in, &new_limit, skip_includes,
+                                            &incl_name);
+
+               if(new_in && incl_name && StrTreeFind(include_path, incl_name))
+               {
+                  /* The included file is already being parsed further
+                     up the include chain (a cycle, e.g. a file that
+                     includes itself): skip it instead of recursing
+                     until the file descriptor limit is exhausted. */
+                  DestroyScanner(new_in);
+                  new_in = NULL;
+               }
 
                if (new_in)
                {
+                  IntOrP dummy;
+
+                  dummy.i_val = 0;
+                  StrTreeStore(include_path, incl_name, dummy, dummy);
                   res += FormulaAndClauseSetParse(new_in,
                                                   nfset,
                                                   nwlset,
                                                   terms,
                                                   &new_limit,
-                                                  skip_includes);
+                                                  skip_includes,
+                                                  include_path);
+                  StrTreeDeleteEntry(include_path, incl_name);
                   DestroyScanner(new_in);
                }
+               FREE(incl_name);
                StrTreeFree(new_limit);
                FormulaSetInsertSet(fset, nfset);
                ClauseSetInsertSet(wlset, nwlset);

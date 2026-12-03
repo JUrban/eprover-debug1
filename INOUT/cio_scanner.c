@@ -1277,7 +1277,8 @@ void NextToken(Scanner_p in)
 //   Parse a TPTP-Style include statement. Return a scanner for the
 //   included file, and put (optional) selected names into
 //   name_selector. If the file name is in skip_includes, skip the
-//   rest and return NULL.
+//   rest and return NULL. If out_name is not NULL, it is set to a
+//   copy of the included file name (to be freed by the caller).
 //
 // Global Variables: -
 //
@@ -1286,7 +1287,7 @@ void NextToken(Scanner_p in)
 /----------------------------------------------------------------------*/
 
 Scanner_p ScannerParseInclude(Scanner_p in, StrTree_p *name_selector,
-                              StrTree_p *skip_includes)
+                              StrTree_p *skip_includes, char** out_name)
 {
    Scanner_p new_scanner = NULL;
    char* name;
@@ -1311,7 +1312,14 @@ Scanner_p ScannerParseInclude(Scanner_p in, StrTree_p *name_selector,
    {
       FREE(pos_rep);
    }
-   FREE(name);
+   if(out_name)
+   {
+      *out_name = name;
+   }
+   else
+   {
+      FREE(name);
+   }
    NextToken(in);
 
    if(TestInpTok(in, Comma))
