@@ -670,6 +670,40 @@ void subsample_seed_symbols(StructFOFSpec_p ctrl, PStack_p seed_symbols)
 
 /*-----------------------------------------------------------------------
 //
+// Function: skip_seed_args()
+//
+//   Skip a (possibly empty) parenthesized argument list of a seed
+//   symbol. The arguments are placeholders (they do not have to be
+//   known symbols and are not used as seeds themselves), so the list
+//   is only consumed, not validated. Terminates with a parse error
+//   if the list is not well-formed.
+//
+// Global Variables: -
+//
+// Side Effects    : Reads input, may terminate program
+//
+/----------------------------------------------------------------------*/
+
+static void skip_seed_args(Scanner_p in)
+{
+   if(TestInpTok(in, OpenBracket))
+   {
+      AcceptInpTok(in, OpenBracket);
+      if(!TestInpTok(in, CloseBracket))
+      {
+         do
+         {
+            NextToken(in); /* the argument's symbol name */
+            skip_seed_args(in);
+         }
+         while(TestInpTok(in, Comma));
+      }
+      AcceptInpTok(in, CloseBracket);
+   }
+}
+
+/*-----------------------------------------------------------------------
+//
 // Function: decode_seed_symbols()
 //
 //   Parse the symbols from seedstr, find their encoding, and put them
@@ -698,6 +732,7 @@ void decode_seed_symbols(Sig_p sig, char* seedstr, PStack_p seed_symbols)
       Error("User-requested symbol %s unknown while parsing option --seeds",
             USAGE_ERROR, DStrView(id) );
    }
+   skip_seed_args(in);
    PStackPushInt(seed_symbols, f_code);
 
    while(TestInpTok(in, Comma))
@@ -711,7 +746,13 @@ void decode_seed_symbols(Sig_p sig, char* seedstr, PStack_p seed_symbols)
          Error("User-requested symbol %s unknown while parsing option --seeds",
                USAGE_ERROR, DStrView(id));
       }
+      skip_seed_args(in);
       PStackPushInt(seed_symbols, f_code);
+   }
+   if(!TestInpTok(in, NoToken))
+   {
+      Error("cannot parse seed specification: %s",
+            USAGE_ERROR, seedstr);
    }
    DestroyScanner(in);
    DStrFree(id);
@@ -968,6 +1009,15 @@ CLState_p process_options(int argc, char* argv[])
             {
                Error("Option --seed-subsample) expects "
                      "argument of the form [mlr][0-9]+", USAGE_ERROR);
+            }
+            for(ci=arg+1; *ci; ci++)
+            {
+               if((*ci < '0') || (*ci > '9'))
+               {
+                  Error("Option --seed-subsample) expects "
+                        "argument of the form [mlr][0-9]+, but got %s",
+                        USAGE_ERROR, arg);
+               }
             }
             switch(arg[0])
             {
