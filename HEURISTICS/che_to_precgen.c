@@ -892,7 +892,11 @@ void TOGeneratePrecedence(OCB_p ocb, ClauseSet_p axioms,
                                    true, NULL, true);
 
       TOPrecedenceParse(in, ocb);
-
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse precedence specification: %s",
+               USAGE_ERROR, predefined);
+      }
       DestroyScanner(in);
    }
 

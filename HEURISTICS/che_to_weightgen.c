@@ -1268,7 +1268,11 @@ void set_user_weights(OCB_p ocb, char* pre_weights)
                                 true, NULL, true);
 
    TOWeightsParse(in, ocb);
-
+   if(!TestInpTok(in, NoToken))
+   {
+      Error("cannot parse weight specification: %s",
+            USAGE_ERROR, pre_weights);
+   }
    DestroyScanner(in);
 }
 
