@@ -771,6 +771,60 @@ static TFormula_p applied_tform_tstp_parse(Scanner_p in, TB_p terms, TFormula_p 
 
 /*-----------------------------------------------------------------------
 //
+// Function: paren_app_tform_tstp_parse()
+//
+//   Parse a THF parenthesized application "F(t1, ..., tn)"
+//   (thf_fof_function in the TPTP THF BNF). The head F has already
+//   been parsed and the next token is "(". Only called when the head
+//   has an arrow type. Builds the same normalized application as
+//   applied_tform_tstp_parse() does for the "@" operator.
+//
+// Global Variables:
+//
+// Side Effects    :
+//
+/----------------------------------------------------------------------*/
+
+static TFormula_p paren_app_tform_tstp_parse(Scanner_p in, TB_p terms,
+                                             TFormula_p head)
+{
+   assert(TestInpTok(in, OpenBracket));
+
+   const Type_p hd_type = GetHeadType(terms->sig, head);
+   const int max_args = hd_type ? TypeGetMaxArity(hd_type) : 0;
+   int i = 0;
+   const TermRef args = TermArgTmpArrayAlloc(max_args ? max_args : 1);
+   bool head_is_logical = !TermIsFreeVar(head) &&
+      SigQueryFuncProp(terms->sig, head->f_code, FPFOFOp);
+   Term_p arg;
+
+   AcceptInpTok(in, OpenBracket);
+   while(true)
+   {
+      if(i >= max_args)
+      {
+         AktTokenError(in, " Too many arguments applied to the term",
+                       false);
+      }
+      arg = literal_tform_tstp_parse(in, terms);
+      args[i++] = head_is_logical ? EncodePredicateAsEqn(terms, arg) : arg;
+      if(!TestInpTok(in, Comma))
+      {
+         break;
+      }
+      AcceptInpTok(in, Comma);
+   }
+   AcceptInpTok(in, CloseBracket);
+
+   TFormula_p res =
+      EncodePredicateAsEqn(terms, normalize_head(head, args, i, terms));
+   TermArgTmpArrayFree(args, max_args ? max_args : 1);
+   return res;
+}
+
+
+/*-----------------------------------------------------------------------
+//
 // Function: literal_tform_tstp_parse()
 //
 //   Parse an elementary formula in TSTP format.
@@ -843,6 +897,14 @@ static TFormula_p literal_tform_tstp_parse(Scanner_p in, TB_p terms)
       else
       {
          res = parse_ho_atom(in, terms);
+         /* THF parenthesized application "F(t1, ..., tn)" of an
+            arrow-typed head (thf_fof_function). */
+         if(TestInpTok(in, OpenBracket)
+            && res->type
+            && TypeIsArrow(res->type))
+         {
+            res = paren_app_tform_tstp_parse(in, terms, res);
+         }
       }
    }
    return EncodePredicateAsEqn(terms, res);
