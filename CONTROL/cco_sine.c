@@ -586,6 +586,45 @@ void StructFOFSpecInitDistrib(StructFOFSpec_p ctrl, bool trim)
 
 /*-----------------------------------------------------------------------
 //
+// Function: ProofStateHasGoal()
+//
+//   Return true if the state contains a conjecture or hypothesis
+//   (clause or formula).
+//
+// Global Variables: -
+//
+// Side Effects    : -
+//
+/----------------------------------------------------------------------*/
+
+static bool ProofStateHasGoal(ProofState_p state)
+{
+   Clause_p clause;
+   WFormula_p form;
+
+   for(clause = state->axioms->anchor->succ;
+       clause != state->axioms->anchor;
+       clause = clause->succ)
+   {
+      if(ClauseIsConjecture(clause) || ClauseIsHypothesis(clause))
+      {
+         return true;
+      }
+   }
+   for(form = state->f_axioms->anchor->succ;
+       form != state->f_axioms->anchor;
+       form = form->succ)
+   {
+      if(FormulaIsConjecture(form) || FormulaIsHypothesis(form))
+      {
+         return true;
+      }
+   }
+   return false;
+}
+
+/*-----------------------------------------------------------------------
+//
 // Function: ProofStateSinE()
 //
 //   Apply SinE with the specified filter to the proofstate (in
@@ -621,6 +660,18 @@ long ProofStateSinE(ProofState_p state, char* fname)
       CommentPrint(GlobalOut, " No SInE strategy applied\n");
       return 0;
    }
+
+   if(!ProofStateHasGoal(state))
+   {
+      /* SInE has no seeds without a goal and would only filter
+         axioms away, losing a Satisfiable/Unsatisfiable verdict —
+         mirror the hard-coded Auto exception in find_auto_sine(). */
+      CommentPrint(GlobalOut,
+                   " No SInE strategy applied: no conjecture or "
+                   "hypothesis in the problem\n");
+      return 0;
+   }
+
    CommentPrint(GlobalOut, " SinE strategy is %s\n", fname);
 
    filter = sine_get_filter(fname, &filters);
