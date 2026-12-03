@@ -312,6 +312,11 @@ bool strategy_io(HeuristicParms_p h_parms, PStack_p hcb_definitions)
       Scanner_p in = CreateScanner(StreamTypeFile, parse_strategy_filename,
                                    true, NULL, true);
       HeuristicParmsParseInto(in,h_parms,true);
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse strategy file %s",
+               USAGE_ERROR, parse_strategy_filename);
+      }
       if(h_parms->heuristic_def)
       {
          PStackPushP(hcb_definitions, h_parms->heuristic_def);
