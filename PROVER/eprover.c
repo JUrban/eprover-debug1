@@ -1815,6 +1815,9 @@ CLState_p process_options(int argc, char* argv[])
             EqnFullEquationalRep = false;
             EqnUseInfix = false;
             break;
+      case OPT_TPTP_PARSE:
+            parse_format = TPTPFormat;
+            break;
       case OPT_TSTP_PARSE:
             parse_format = TSTPFormat;
             break;

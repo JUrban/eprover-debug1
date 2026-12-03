@@ -422,6 +422,10 @@ CLState_p process_options(int argc, char* argv[])
       case OPT_LOP_FORMAT:
        parse_format = LOPFormat;
        break;
+      case OPT_TPTP_PARSE:
+      case OPT_TPTP_FORMAT:
+       parse_format = TPTPFormat;
+       break;
       case OPT_TSTP_PARSE:
       case OPT_TSTP_FORMAT:
        parse_format = TSTPFormat;
