@@ -242,8 +242,13 @@ PStack_p ComputeTopGeneralizations(Term_p term, VarBank_p vars, Sig_p sig)
       }
       
       occurs->array[subterm->f_code] = 1;
-      
-      for(i=1; i<subterm->arity; i++)
+
+      /* For lambdas and phony applications, args[0] is the binder or
+         the head, not an argument; for regular symbols it is the first
+         argument and must be traversed too. (DB variables carry
+         positive f_codes, so they must not be traversed either.) */
+      for(i=(TermIsLambda(subterm)||TermIsPhonyApp(subterm))?1:0;
+          i<subterm->arity; i++)
       {
          PStackPushP(stack, subterm->args[i]);
       }
