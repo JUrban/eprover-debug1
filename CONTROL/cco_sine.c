@@ -65,6 +65,11 @@ static AxFilter_p sine_get_filter(char* fname, AxFilterSet_p *filters)
    if(TestTok(LookToken(in,1), OpenBracket))
    {
       filter  = AxFilterDefParse(in);
+      if(!TestInpTok(in, NoToken))
+      {
+         Error("cannot parse SinE filter specification: %s",
+               USAGE_ERROR, fname);
+      }
       AxFilterSetAddFilter(*filters, filter);
    }
    else
