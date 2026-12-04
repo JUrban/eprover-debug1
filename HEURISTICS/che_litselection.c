@@ -4698,7 +4698,7 @@ static void maxlcomplexavoidappvar_weight(LitEval_p lit, Clause_p clause,
          lit->w1+=20;
       }
       lit->w2 = -lit_sel_diff_weight(lit->literal);
-      if(EqnIsEquLit(lit->literal))
+      if(EqnIsEquLit(lit->literal) || TermIsAnyVar(lit->literal->lterm) || TermIsPhonyApp(lit->literal->lterm))
       {
          lit->w3 = PDArrayElementInt(pd, 0);
       }
@@ -4751,7 +4751,7 @@ static void maxlcomplexstronglyavoidappvar_weight(LitEval_p lit, Clause_p clause
          lit->w1+=200;
       }
       lit->w2 = -lit_sel_diff_weight(lit->literal);
-      if(EqnIsEquLit(lit->literal))
+      if(EqnIsEquLit(lit->literal) || TermIsAnyVar(lit->literal->lterm) || TermIsPhonyApp(lit->literal->lterm))
       {
          lit->w3 = PDArrayElementInt(pd, 0);
       }
@@ -4804,7 +4804,7 @@ static void maxlcomplexstronglypreferappvar_weight(LitEval_p lit, Clause_p claus
          lit->w1+=200;
       }
       lit->w2 = -lit_sel_diff_weight(lit->literal);
-      if(EqnIsEquLit(lit->literal))
+      if(EqnIsEquLit(lit->literal) || TermIsAnyVar(lit->literal->lterm) || TermIsPhonyApp(lit->literal->lterm))
       {
          lit->w3 = PDArrayElementInt(pd, 0);
       }
@@ -4959,7 +4959,7 @@ static void maxlcomplexappNTNp_weight(LitEval_p lit, Clause_p clause,
          lit->w1+=1;
       }
       lit->w2 = -lit_sel_diff_weight(lit->literal);
-      if(EqnIsEquLit(lit->literal))
+      if(EqnIsEquLit(lit->literal) || TermIsAnyVar(lit->literal->lterm) || TermIsPhonyApp(lit->literal->lterm))
       {
          lit->w3 = PDArrayElementInt(pd, 0);
       }
