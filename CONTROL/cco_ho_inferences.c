@@ -2734,7 +2734,7 @@ void ComputeHOInferences(ProofState_p state, ProofControl_p control,
       {
          ComputeNegExt(state, control, orig_clause);
       }
-      if (control->heuristic_parms.neg_ext != NoLits)
+      if (control->heuristic_parms.pos_ext != NoLits)
       {
          ComputePosExt(state, control, orig_clause);
       }
