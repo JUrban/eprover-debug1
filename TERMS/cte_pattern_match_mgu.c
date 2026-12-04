@@ -425,7 +425,7 @@ OracleUnifResult flex_flex_same(TB_p bank, Term_p s, Term_p t, Subst_p subst)
             if(s->args[i] == t->args[i])
             {
                PStackPushP(db_args, 
-                           TBRequestDBVar(bank, s->args[i]->type, max_args-i-1));
+                           TBRequestDBVar(bank, s->args[i]->type, max_args-i));
             }
          }
 
