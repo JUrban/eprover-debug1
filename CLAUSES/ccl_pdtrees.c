@@ -1377,10 +1377,10 @@ long PDTreeDelete(PDTree_p tree, Term_p term, Clause_p clause)
             }
             else
             {
-               tree->arr_storage_est -= IntMapStorage(node->f_alternatives);
+               tree->arr_storage_est -= IntMapStorage(prev->f_alternatives);
                void* deleted = IntMapDelKey(prev->f_alternatives, del_term->f_code);
                UNUSED(deleted); assert(deleted);
-               tree->arr_storage_est += IntMapStorage(node->f_alternatives);
+               tree->arr_storage_est += IntMapStorage(prev->f_alternatives);
             }
             pdtree_default_cell_free(node);
          }
