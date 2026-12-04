@@ -1279,7 +1279,7 @@ EvalPriority PrioFunPreferEasyHO(Clause_p clause)
       {
          prio = PrioFunPreferFormulas(clause);
       }
-      prio = PrioPrefer ? PrioNormal : PrioDefer;
+      prio = (prio == PrioPrefer) ? PrioNormal : PrioDefer;
    }
    return prio;
 }
